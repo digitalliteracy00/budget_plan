@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마트 놀이 저금통 게임</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans KR',Apple SD Gothic Neo,sans-serif;background:#FAFAF8;min-height:100vh}
+.g{padding:16px;max-width:660px;margin:0 auto}
+.scr{display:none}.scr.on{display:block;animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.pig-bar{flex:1;background:#F5F5F2;border:0.5px solid #E0DED8;border-radius:14px;padding:10px 14px}
+.pig-lbl{font-size:11px;color:#888780;margin-bottom:5px;display:flex;justify-content:space-between}
+.pig-track{background:#fff;border:0.5px solid #E0DED8;border-radius:20px;height:20px;overflow:hidden}
+.pig-fill{height:20px;border-radius:20px;background:#F5A623;transition:width .7s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;justify-content:flex-end;padding-right:7px;min-width:0}
+.pig-pct{font-size:10px;font-weight:500;color:#fff}
+.stage-badge{background:#F5F5F2;border:0.5px solid #E0DED8;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:500;color:#888780;white-space:nowrap;flex-shrink:0}
+.scene{background:#F5F5F2;border:0.5px solid #E0DED8;border-radius:14px;padding:20px 16px;text-align:center;margin-bottom:10px}
+.scene-emoji{font-size:50px;display:block;margin-bottom:10px;line-height:1}
+.scene-q{font-size:17px;font-weight:500;color:#2C2C2A;line-height:1.6;white-space:pre-line;margin-bottom:10px}
+.hint-box{display:inline-block;background:#fff;border:0.5px solid #E0DED8;border-radius:10px;padding:6px 14px;font-size:15px;font-weight:500;color:#185FA5}
+.ans-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.ans-btn{background:#fff;border:0.5px solid #E0DED8;border-radius:14px;padding:16px 8px;text-align:center;cursor:pointer;transition:.15s;font-size:20px;font-weight:500;color:#2C2C2A;width:100%}
+.ans-btn:active{transform:scale(.95)}
+.ans-btn.correct{border:2px solid #1D9E75;background:#E1F5EE;color:#0F6E56}
+.ans-btn.wrong{border:2px solid #D85A30;background:#FAECE7;color:#993C1D}
+.ans-btn:disabled{cursor:default}
+.fb{border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;font-weight:500;line-height:1.5;text-align:center;display:none}
+.fb.ok{background:#E1F5EE;color:#0F6E56;border:0.5px solid #5DCAA5}
+.fb.ng{background:#FAECE7;color:#993C1D;border:0.5px solid #F0997B}
+.q-counter{font-size:12px;color:#888780;text-align:center;margin-bottom:8px}
+.q-type-badge{display:inline-block;background:#F5F5F2;border:0.5px solid #E0DED8;border-radius:10px;padding:3px 10px;font-size:11px;color:#888780;margin-bottom:8px}
+.btn{width:100%;padding:13px;border-radius:14px;font-size:14px;font-weight:500;cursor:pointer;border:0.5px solid #E0DED8;background:#fff;color:#2C2C2A;transition:.15s;margin-top:6px}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-amber{background:#F5A623;border-color:#F5A623;color:#fff}
+.btn-amber:hover{background:#D4891A}
+.btn-purple{background:#534AB7;border-color:#534AB7;color:#fff}
+.btn-purple:hover{background:#3C3489}
+.tbox{text-align:center;margin-bottom:16px}
+.tbox .be{font-size:46px;display:block;margin-bottom:6px}
+.tbox h2{font-size:18px;font-weight:500;color:#2C2C2A;margin-bottom:4px}
+.tbox p{font-size:13px;color:#888780;line-height:1.5}
+.goal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px}
+.gc{background:#fff;border:0.5px solid #E0DED8;border-radius:14px;padding:12px 6px;text-align:center;cursor:pointer;transition:.15s}
+.gc:active{transform:scale(.94)}
+.gc.sel{border:2px solid #F5A623;background:#FFF8E7}
+.gc .ge{font-size:26px;display:block;margin-bottom:4px}
+.gc .gn{font-size:12px;font-weight:500;color:#2C2C2A}
+.gc .gp{font-size:11px;color:#185FA5;margin-top:2px;font-weight:500}
+.intro-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.intro-card{background:#F5F5F2;border:0.5px solid #E0DED8;border-radius:14px;padding:14px;text-align:center}
+.intro-card .ic-e{font-size:28px;margin-bottom:5px;display:block}
+.intro-card .ic-t{font-size:13px;font-weight:500;color:#2C2C2A}
+.intro-card .ic-s{font-size:11px;color:#888780;margin-top:2px}
+.clear-wrap{text-align:center;padding:16px 0}
+.clear-wrap .big-e{font-size:62px;display:block;margin-bottom:10px}
+.clear-wrap h2{font-size:20px;font-weight:500;color:#2C2C2A;margin-bottom:8px}
+.clear-wrap p{font-size:14px;color:#888780;line-height:1.7;margin-bottom:16px;white-space:pre-line}
+.stars{font-size:30px;letter-spacing:6px;text-align:center;margin:10px 0 16px}
+</style>
+</head>
+<body>
+<div class="g">
+
+<!-- 인트로 -->
+<div class="scr on" id="scr-intro">
+  <div class="tbox">
+    <span class="be">🛒</span>
+    <h2>마트 놀이 저금통 게임</h2>
+    <p>문제를 맞히면 동전이 쌓여요!<br>저금통을 가득 채우면 미션 클리어!</p>
+  </div>
+  <div class="intro-cards">
+    <div class="intro-card">
+      <span class="ic-e">📅</span>
+      <div class="ic-t">단기 목표</div>
+      <div class="ic-s">한 달 안에!</div>
+    </div>
+    <div class="intro-card">
+      <span class="ic-e">🗓️</span>
+      <div class="ic-t">장기 목표</div>
+      <div class="ic-s">1년 안에!</div>
+    </div>
+  </div>
+  <button class="btn btn-amber" onclick="show('scr-goal-short');buildGoalGrid('short')">게임 시작! 🎮</button>
+</div>
+
+<!-- 단기 목표 선택 -->
+<div class="scr" id="scr-goal-short">
+  <div class="tbox">
+    <span class="be">📅</span>
+    <h2>단기 목표를 골라요!</h2>
+    <p>한 달 안에 살 수 있는 물건이에요.</p>
+  </div>
+  <div class="goal-grid" id="short-goal-grid"></div>
+  <button class="btn btn-amber" id="short-goal-btn" onclick="startGame('short')" disabled>이걸로 할게요! 👉</button>
+</div>
+
+<!-- 장기 목표 선택 -->
+<div class="scr" id="scr-goal-long">
+  <div class="tbox">
+    <span class="be">🗓️</span>
+    <h2>장기 목표를 골라요!</h2>
+    <p>1년 동안 모아서 살 수 있는 물건이에요.</p>
+  </div>
+  <div class="goal-grid" id="long-goal-grid"></div>
+  <button class="btn btn-purple" id="long-goal-btn" onclick="startGame('long')" disabled>이걸로 할게요! 👉</button>
+</div>
+
+<!-- 게임 화면 -->
+<div class="scr" id="scr-game">
+  <div class="hd">
+    <div class="pig-bar">
+      <div class="pig-lbl">
+        <span id="g-stage-lbl">📅 단기 목표</span>
+        <span id="g-amt-lbl">0 / 0원</span>
+      </div>
+      <div class="pig-track">
+        <div class="pig-fill" id="g-fill" style="width:0%">
+          <span class="pig-pct" id="g-pct"></span>
+        </div>
+      </div>
+    </div>
+    <div class="stage-badge" id="g-badge">단기</div>
+  </div>
+  <div class="q-counter" id="q-counter">문제 1</div>
+  <div style="text-align:center;margin-bottom:8px">
+    <span class="q-type-badge" id="q-type-badge">더하기</span>
+  </div>
+  <div class="scene">
+    <span class="scene-emoji" id="q-emoji">🍫</span>
+    <div class="scene-q" id="q-text"></div>
+    <div class="hint-box" id="q-hint"></div>
+  </div>
+  <div class="fb" id="q-fb"></div>
+  <div class="ans-grid" id="ans-grid"></div>
+</div>
+
+<!-- 단기 클리어 -->
+<div class="scr" id="scr-clear-short">
+  <div class="clear-wrap">
+    <span class="big-e">🎊</span>
+    <h2 id="cs-title"></h2>
+    <p id="cs-msg"></p>
+    <div class="stars">⭐⭐⭐</div>
+  </div>
+  <button class="btn btn-purple" onclick="show('scr-goal-long');buildGoalGrid('long')">장기 목표 도전! 🗓️</button>
+</div>
+
+<!-- 최종 클리어 -->
+<div class="scr" id="scr-final">
+  <div class="clear-wrap">
+    <span class="big-e">🏆</span>
+    <h2>최종 클리어!</h2>
+    <p id="final-msg"></p>
+    <div class="stars">⭐⭐⭐⭐⭐</div>
+  </div>
+  <button class="btn btn-amber" onclick="restart()">🔄 처음부터 다시!</button>
+</div>
+
+</div>
+
+<script>
+const shortGoals=[
+  {e:'🍫',n:'초콜릿',p:1000,rw:100},
+  {e:'🍬',n:'사탕/젤리',p:2000,rw:200},
+  {e:'✏️',n:'색연필',p:3000,rw:300},
+  {e:'📒',n:'스티커북',p:3000,rw:300},
+  {e:'🍦',n:'아이스크림',p:2000,rw:200},
+  {e:'🧃',n:'음료수',p:1500,rw:150},
+];
+const longGoals=[
+  {e:'🧸',n:'인형',p:15000,rw:500},
+  {e:'📚',n:'책 세트',p:10000,rw:500},
+  {e:'🎮',n:'게임',p:20000,rw:1000},
+  {e:'🎨',n:'미술 도구',p:12000,rw:500},
+  {e:'🚀',n:'장난감 로켓',p:15000,rw:500},
+  {e:'🎁',n:'친구 생일 선물',p:10000,rw:500},
+];
+const items=[
+  {e:'🍫',n:'초콜릿'},{e:'🍬',n:'사탕'},{e:'🥛',n:'우유'},
+  {e:'🍞',n:'빵'},{e:'🧃',n:'주스'},{e:'🍦',n:'아이스크림'},
+  {e:'🍭',n:'막대사탕'},{e:'🧁',n:'컵케이크'},{e:'🍪',n:'쿠키'},
+  {e:'🥜',n:'땅콩과자'},{e:'🍿',n:'팝콘'},{e:'🎈',n:'풍선'},
+];
+
+let ST={stage:'short',shortGoal:null,longGoal:null,saved:0,goal:0,qNum:0,answered:false,_curQ:null};
+
+const fmt=n=>n.toLocaleString()+'원';
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuffle=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){const j=rnd(0,i);[b[i],b[j]]=[b[j],b[i]];}return b;};
+
+function uniq4(correct,wrongs){
+  const s=new Set([correct]);
+  wrongs.forEach(w=>{if(s.size<4&&w>0&&w!==correct)s.add(w);});
+  let extra=100;
+  while(s.size<4){s.add(correct+extra);extra+=100;}
+  return shuffle([...s]);
+}
+
+function makeQ(){
+  const it=items[rnd(0,items.length-1)];
+  const type=rnd(0,2);
+  if(type===0){
+    const a=rnd(1,9)*100,b=rnd(1,9)*100,ans=a+b;
+    return{e:it.e,type:'➕ 더하기',
+      q:`${it.e} ${it.n} ${fmt(a)}짜리와\n${fmt(b)}짜리를 같이 샀어요.\n모두 얼마일까요?`,
+      hint:`${a.toLocaleString()} + ${b.toLocaleString()} = ?`,
+      ans,opts:uniq4(ans,[a,b,ans+100,ans-100,a+200,b+200])};
+  }else if(type===1){
+    const total=rnd(3,10)*100,a=rnd(1,total/100-1)*100,b=total-a;
+    return{e:it.e,type:'➖ 빼기',
+      q:`${fmt(total)}이 있었는데\n${it.e} ${it.n}을 사고\n${fmt(a)}를 썼어요.\n남은 돈은 얼마일까요?`,
+      hint:`${total.toLocaleString()} - ${a.toLocaleString()} = ?`,
+      ans:b,opts:uniq4(b,[total,a,b+100,b-100>0?b-100:b+200,a+100])};
+  }else{
+    const price=rnd(1,8)*100,payBase=Math.ceil(price/500)*500,pay=payBase===price?price+500:payBase,change=pay-price;
+    return{e:it.e,type:'🛒 거스름돈',
+      q:`${it.e} ${it.n}이 ${fmt(price)}예요.\n${fmt(pay)}을 냈어요.\n거스름돈은 얼마일까요?`,
+      hint:`${pay.toLocaleString()} - ${price.toLocaleString()} = ?`,
+      ans:change,opts:uniq4(change,[price,pay,change+100,change-100>0?change-100:change+200])};
+  }
+}
+
+function show(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+
+function buildGoalGrid(stage){
+  const goals=stage==='short'?shortGoals:longGoals;
+  document.getElementById(stage+'-goal-grid').innerHTML=
+    goals.map((g,i)=>`<div class="gc" onclick="pickGoal(${i},'${stage}')">
+      <span class="ge">${g.e}</span>
+      <div class="gn">${g.n}</div>
+      <div class="gp">${fmt(g.p)}</div></div>`).join('');
+}
+
+function pickGoal(i,stage){
+  const goals=stage==='short'?shortGoals:longGoals;
+  document.querySelectorAll(`#${stage}-goal-grid .gc`).forEach((c,j)=>c.classList.toggle('sel',j===i));
+  if(stage==='short'){ST.shortGoal=goals[i];document.getElementById('short-goal-btn').disabled=false;}
+  else{ST.longGoal=goals[i];document.getElementById('long-goal-btn').disabled=false;}
+}
+
+function startGame(stage){
+  ST.stage=stage;
+  const goal=stage==='short'?ST.shortGoal:ST.longGoal;
+  ST.saved=0;ST.goal=goal.p;ST.qNum=0;
+  updateBar();show('scr-game');renderQ();
+}
+
+function updateBar(){
+  const pct=Math.min(100,Math.round(ST.saved/ST.goal*100));
+  document.getElementById('g-fill').style.width=pct+'%';
+  document.getElementById('g-pct').textContent=pct>10?pct+'%':'';
+  document.getElementById('g-amt-lbl').textContent=fmt(ST.saved)+' / '+fmt(ST.goal);
+  document.getElementById('g-stage-lbl').textContent=ST.stage==='short'?'📅 단기 목표':'🗓️ 장기 목표';
+  document.getElementById('g-badge').textContent=ST.stage==='short'?'단기':'장기';
+}
+
+function renderQ(){
+  ST.answered=false;ST.qNum++;
+  const q=makeQ();ST._curQ=q;
+  document.getElementById('q-counter').textContent='문제 '+ST.qNum;
+  document.getElementById('q-type-badge').textContent=q.type;
+  document.getElementById('q-emoji').textContent=q.e;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-hint').textContent='힌트: '+q.hint;
+  const fb=document.getElementById('q-fb');
+  fb.style.display='none';fb.className='fb';
+  document.getElementById('ans-grid').innerHTML=
+    q.opts.map(o=>`<button class="ans-btn" onclick="checkAns(${o})">${fmt(o)}</button>`).join('');
+}
+
+function checkAns(chosen){
+  if(ST.answered)return;
+  ST.answered=true;
+  const q=ST._curQ;
+  const goal=ST.stage==='short'?ST.shortGoal:ST.longGoal;
+  document.querySelectorAll('.ans-btn').forEach(b=>{
+    b.disabled=true;
+    const val=parseInt(b.textContent.replace(/[^0-9]/g,''));
+    if(val===q.ans)b.classList.add('correct');
+    else if(val===chosen&&chosen!==q.ans)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('q-fb');
+  if(chosen===q.ans){
+    ST.saved=Math.min(ST.goal,ST.saved+goal.rw);
+    updateBar();
+    fb.textContent='🎉 정답이에요! 잘했어요!';
+    fb.className='fb ok';fb.style.display='block';
+    if(ST.saved>=ST.goal){setTimeout(()=>clearStage(),1200);return;}
+  }else{
+    fb.textContent=`😅 아쉬워요! 정답은 ${fmt(q.ans)}이에요!`;
+    fb.className='fb ng';fb.style.display='block';
+  }
+  setTimeout(()=>renderQ(),1600);
+}
+
+function clearStage(){
+  const goal=ST.stage==='short'?ST.shortGoal:ST.longGoal;
+  if(ST.stage==='short'){
+    document.getElementById('cs-title').textContent=`축하해요! ${fmt(goal.p)} 모으기 완료! 🎉`;
+    document.getElementById('cs-msg').textContent=`${goal.e} ${goal.n}을 살 수 있어요!\n이제 장기 목표에 도전해봐요!`;
+    show('scr-clear-short');
+  }else{
+    document.getElementById('final-msg').textContent=
+      `${goal.e} ${goal.n}을 위한\n${fmt(goal.p)} 모으기 완료!\n단기 + 장기 목표 모두 달성! 👑\n정말 대단한 저축왕이에요!`;
+    show('scr-final');
+  }
+}
+
+function restart(){
+  ST={stage:'short',shortGoal:null,longGoal:null,saved:0,goal:0,qNum:0,answered:false,_curQ:null};
+  document.getElementById('short-goal-btn').disabled=true;
+  document.getElementById('long-goal-btn').disabled=true;
+  show('scr-intro');
+}
+</script>
+</body>
+</html>
